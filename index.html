@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Viral AI Tool</title>
+</head>
+
+<body style="margin:0;font-family:Arial;background:#0f172a;color:white;">
+
+<h2 style="text-align:center;padding:10px;">🚀 Viral AI Tool</h2>
+
+<!-- TOOL BUTTONS -->
+<div style="text-align:center;">
+  <button onclick="setMode('chat')">Chat</button>
+  <button onclick="setMode('caption')">Caption</button>
+  <button onclick="setMode('title')">YouTube Title</button>
+</div>
+
+<div id="chat" style="height:70vh;overflow:auto;padding:10px;"></div>
+
+<div style="display:flex;padding:10px;background:#111827;">
+  <input id="input" style="flex:1;padding:10px;" placeholder="Type here..." />
+  <button onclick="send()" style="padding:10px;">Send</button>
+</div>
+
+<script>
+let mode = "chat";
+
+function setMode(m) {
+  mode = m;
+  alert("Mode: " + m);
+}
+
+async function send() {
+  let input = document.getElementById("input");
+  let text = input.value;
+  if (!text) return;
+
+  add("👤 " + text);
+
+  let prompt = "";
+
+  if (mode === "chat") {
+    prompt = text;
+  } 
+  else if (mode === "caption") {
+    prompt = "Write an Instagram caption for: " + text;
+  } 
+  else if (mode === "title") {
+    prompt = "Write viral YouTube title for: " + text;
+  }
+
+  let res = await fetch("/ai", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt })
+  });
+
+  let data = await res.json();
+
+  add("🤖 " + data.reply);
+
+  input.value = "";
+}
+
+function add(text) {
+  let div = document.createElement("div");
+  div.style.margin = "10px";
+  div.innerText = text;
+  document.getElementById("chat").appendChild(div);
+}
+</script>
+
+</body>
+</html>
